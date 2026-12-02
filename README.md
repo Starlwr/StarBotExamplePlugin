@@ -64,7 +64,7 @@ StarBotExamplePlugin/
 
 | 示例类 | 功能 | 验证方式与运行条件 |
 | --- | --- | --- |
-| [StarBotExampleStartEventListener.java](src/main/java/com/example/StarBotExampleStartEventListener.java) | 监听 `ApplicationReadyEvent`，在主程序启动完毕后执行一次 | 开启「输出启动日志」并重启，启动完成时会输出「主程序已启动完毕, 示例插件已就绪」 |
+| [StarBotExampleStartEventListener.java](src/main/java/com/example/StarBotExampleStartEventListener.java) | 监听 `ApplicationReadyEvent`，在主程序启动完毕后执行一次 | 开启「输出启动日志」并重启，启动完成时会输出「主程序已启动完毕，示例插件已就绪」 |
 | [StarBotExampleDanmuEventListener.java](src/main/java/com/example/StarBotExampleDanmuEventListener.java) | 监听 `DanmuEvent`，输出弹幕的发送者和内容 | 安装对应的直播平台插件并配置直播间监听，开启「输出弹幕日志」后查看「示例插件接收到弹幕事件」日志 |
 | [StarBotExampleMeowAdder.java](src/main/java/com/example/StarBotExampleMeowAdder.java) | 使用 Spring AOP 拦截 `StarBotMessageSender.send(..)`，为每行以中文结尾的内容追加配置中的后缀 | 接入推送平台并开启「全局拦截推送消息」，使用默认后缀时，「测试消息」会变成「测试消息喵」 |
 | [HelloCommand.java](src/main/java/com/example/HelloCommand.java) | 实现 `StarBotCommand`，注册「你好」命令和 `hello` 别名，默认回复「你好，[昵称]」 | 接入支持 StarBot 命令框架的推送平台并启用示例命令，按主程序的命令触发规则发送「你好」或 `hello` |
@@ -95,7 +95,7 @@ StarBotExamplePlugin/
 
 每个 StarBot 插件都需要在 `pom.xml` 中定义元数据，这些内容会在插件加载时输出到控制台和日志：
 
-> 已注册插件 StarBotExamplePlugin v1.0.0.0 --Author: Example Plugin For StarBot
+> 已注册插件 StarBotExamplePlugin v1.0.0.0 --Author：Example Plugin For StarBot
 
 ```xml
 <!-- 组名，通常使用反向域名，必填，与 artifactId 共同构成插件唯一标识 -->
@@ -276,7 +276,7 @@ StarBot 启动时会扫描启动工作目录下的 `plugins` 文件夹。启动�
 2. 在 StarBot 的启动工作目录下找到或创建 `plugins` 文件夹
 3. 把构建好的插件 JAR 复制到该目录；更新已有插件时请移走旧版 JAR，避免同时保留同一插件的多个版本
 4. 启动 StarBot，等待依赖处理和插件加载完成
-5. 检查「已注册插件 StarBotExamplePlugin v1.0.0.0」和「已加载插件 StarBotExamplePlugin v1.0.0.0」日志，修改过插件名称或版本时以实际信息为准；命令示例还会输出「已注册 你好 命令: starbot.example.hello」日志，之后可以按[示例功能](#示例功能)中的方式验证
+5. 检查「已注册插件 StarBotExamplePlugin v1.0.0.0」和「已加载插件 StarBotExamplePlugin v1.0.0.0」日志，修改过插件名称或版本时以实际信息为准；命令示例还会输出「已注册 你好 命令：starbot.example.hello」日志，之后可以按[示例功能](#示例功能)中的方式验证
 
 如果当前插件依赖其他插件，请把所需前置插件的 JAR 一并放入 `plugins` 目录。前置插件缺失时，StarBot 会记录「未安装插件 ... 的前置依赖插件 ..., 无法加载该插件」日志，并跳过加载依赖它的插件。
 

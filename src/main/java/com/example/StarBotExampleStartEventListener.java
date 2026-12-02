@@ -8,7 +8,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
 
 /**
- * 示例 1: 主程序启动后触发自定义逻辑
+ * 示例 1：主程序启动后触发自定义逻辑
  * 示例 StarBot 启动事件监听器
  * 该监听器会在主程序启动完毕后触发一次
  */
@@ -25,7 +25,7 @@ public class StarBotExampleStartEventListener {
     @EventListener(ApplicationReadyEvent.class)
     public void onApplicationEvent() {
         if (properties.isStartupLog()) { // 根据配置决定是否打印日志
-            log.info("主程序已启动完毕, 示例插件已就绪");
+            log.info("主程序已启动完毕，示例插件已就绪");
         }
     }
 }

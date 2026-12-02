@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 示例 3: 拦截并修改 StarBot 全局默认行为
+ * 示例 3：拦截并修改 StarBot 全局默认行为
  * 示例 StarBot 消息推送拦截器
  * 给推送消息中以中文结尾的每一行加上配置中的后缀
  */

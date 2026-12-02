@@ -7,7 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 
 /**
- * 示例 2: 接收 StarBot 事件，收到指定事件后触发自定义逻辑
+ * 示例 2：接收 StarBot 事件，收到指定事件后触发自定义逻辑
  * 示例 StarBot 弹幕事件监听器
  * 该监听器会在接收到弹幕事件时打印发送者和内容
  */
@@ -23,7 +23,7 @@ public class StarBotExampleDanmuEventListener {
     @EventListener
     public void handle(DanmuEvent event) {
         if (properties.isDanmuLog()) { // 根据配置决定是否打印日志
-            log.info("示例插件接收到弹幕事件: {} -> {}", event.getSender().getUname(), event.getContent());
+            log.info("示例插件接收到弹幕事件：{} -> {}", event.getSender().getUname(), event.getContent());
         }
     }
 }

@@ -9,7 +9,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import java.util.List;
 
 /**
- * 示例 4: 注册 StarBot 命令
+ * 示例 4：注册 StarBot 命令
  * 示例 StarBot 命令
  * 该命令会在各推送平台接收到 “你好” 或 “hello” 时触发，并回复 “你好，[昵称]”
  * 该示例仅重写了 StarBotCommand 接口的部分方法，权限、触发规则等使用接口默认实现，可通过重写对应方法自定义命令行为

@@ -7,7 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 
 /**
- * 示例 5: 监听实时生效的配置变更
+ * 示例 5：监听实时生效的配置变更
  * 示例 StarBot 配置变更事件监听器
  * 该监听器会在消息后缀变更时打印变更前后的值和当前生效值
  */
@@ -31,7 +31,7 @@ public class StarBotExampleConfigChangeListener {
             return;
         }
 
-        log.info("消息后缀已变更: {} -> {}", event.getOldValue(MESSAGE_SUFFIX_KEY), event.getNewValue(MESSAGE_SUFFIX_KEY));
-        log.info("当前生效的消息后缀: {}", properties.getMessageSuffix());
+        log.info("消息后缀已变更：{} -> {}", event.getOldValue(MESSAGE_SUFFIX_KEY), event.getNewValue(MESSAGE_SUFFIX_KEY));
+        log.info("当前生效的消息后缀：{}", properties.getMessageSuffix());
     }
 }
