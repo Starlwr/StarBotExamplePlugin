@@ -20,6 +20,13 @@
       ],
       "op": "=",
       "value": true
+    },
+    "console-hello-command-enabled": {
+      "path": [
+        "console-hello-enabled"
+      ],
+      "op": "=",
+      "value": true
     }
   },
   "groups": [
@@ -66,23 +73,45 @@
     },
     {
       "id": "command",
-      "title": "示例命令",
-      "description": "设置示例命令的开关和回复内容",
+      "title": "推送平台命令",
+      "description": "设置示例推送平台命令的开关和回复内容",
       "fields": [
         {
           "key": "hello-enabled",
-          "label": "启用示例命令",
-          "description": "提供示例命令，支持「你好」或「hello」触发\n收到命令后回复问候语和发送者昵称",
+          "label": "启用示例推送平台命令",
+          "description": "提供示例推送平台命令，支持「你好」或「hello」触发\n收到命令后回复问候语和发送者昵称",
           "type": "boolean",
           "springKey": "starbot.example.hello-enabled"
         },
         {
           "key": "greeting",
           "label": "问候语",
-          "description": "示例命令回复的问候语",
+          "description": "示例推送平台命令回复的问候语",
           "type": "string",
           "visibleWhen": "hello-command-enabled",
           "validateWhen": "hello-command-enabled"
+        }
+      ]
+    },
+    {
+      "id": "console-command",
+      "title": "终端命令",
+      "description": "设置示例终端命令的开关和回复内容",
+      "fields": [
+        {
+          "key": "console-hello-enabled",
+          "label": "启用示例终端命令",
+          "description": "提供示例终端命令，支持「hello」或「hi」触发",
+          "type": "boolean",
+          "springKey": "starbot.example.console-hello-enabled"
+        },
+        {
+          "key": "console-greeting",
+          "label": "问候语",
+          "description": "示例终端命令回复的问候语",
+          "type": "string",
+          "visibleWhen": "console-hello-command-enabled",
+          "validateWhen": "console-hello-command-enabled"
         }
       ]
     }

@@ -120,8 +120,6 @@ public class ReminderProperties {
 2. 找到 `configurationClass` 指向的类，创建它的一个实例；
 3. 读取实例里每个字段的初值，作为页面上对应字段的默认值。
 
-正常启动时，插件自己的配置 Bean 也会提供默认值；但以独立配置中心模式启动时不会加载插件，只有这里的类能提供默认值，所以通常都要填写。
-
 因此，这个类需要满足以下条件：
 
 - 用 `@StarBotConfiguration(prefix = "...")` 标注，并且 `prefix` 必须和 `basePath` 拼出的前缀完全相同，例如 `starbot.reminder`；
@@ -130,7 +128,7 @@ public class ReminderProperties {
 - 字段名和配置键一一对应：Java 字段用驼峰命名，配置键用短横线命名，例如 `checkInterval` 对应 `check-interval`；
 - 类本身和 getter 不能声明为 `final`，因为运行时 StarBot 会为它创建代理。
 
-如果类找不到、没有加 `@StarBotConfiguration`、`prefix` 和 `basePath` 对不上，或者没有可用的无参构造方法，配置中心会提示「配置 DTO 暂时无法加载」，页面仍可编辑，但这些字段没有来自这个类的默认值。
+如果类找不到、没有加 `@StarBotConfiguration`、`prefix` 和 `basePath` 对不上，或者没有可用的无参构造方法，配置中心会提示「配置类无法加载，页面仍可继续编辑配置」，这些字段无法从该配置类读取默认值。
 
 同一个 `basePath` 下的多个模块如果都声明了 `configurationClass`，它们必须声明同一个类。声明了不同的类时，配置中心会把这种情况当成声明冲突，这个前缀的默认值同样不会加载。
 
@@ -387,9 +385,8 @@ String suffix = properties.getMessageSuffix();
 | `scope` | 否 | 用来决定从哪份配置里读取候选值：`"parent"`（当前字段所在的对象，默认）、`"current"`（当前字段自己）或 `"document"`（整份配置）。含义同[条件作用域](#单个条件)。 |
 | `path` | 是 | 用来指定在作用域里读取哪个对象或列表，填相对路径。`[]` 表示直接使用作用域中的值。 |
 | `source` | 是 | 用来决定取对象的键还是值：`"keys"` 取键或列表下标，`"values"` 取值或列表元素。 |
-| `enforce` | 否 | 用来要求用户选择的值必须仍然在候选列表里。默认 `false`；为 `true` 时，已设置且非 `null` 的值不在候选中会报错。 |
 
-同时设置静态选项和动态选项时，优先使用静态选项。来源缺失或不是对象、列表时，没有动态候选。来源是启用了 Spring 解析的占位符时，暂缓候选值校验。候选项变化不会自动改写已选值；启用 `enforce` 后，旧选项需要重新选择。是否允许清空仍由字段自己的规则决定。
+已设置且非 `null` 的值必须在候选列表中。同时设置静态选项和动态选项时，优先使用静态选项。来源缺失或类型有误时，候选列表为空。来源是启用了 Spring 解析的占位符时，暂缓候选值校验。候选项变化后，如果已选值不可用，需要重新选择。是否允许清空由字段自己的规则决定。
 
 例如，利用同级的 `profiles` Map 选择默认提醒方案：
 
@@ -401,8 +398,7 @@ String suffix = properties.getMessageSuffix();
   "optionsFrom": {
     "scope": "parent",
     "path": ["profiles"],
-    "source": "keys",
-    "enforce": true
+    "source": "keys"
   },
   "nullable": true
 }
@@ -410,7 +406,7 @@ String suffix = properties.getMessageSuffix();
 
 ### 扩展其他模块的选项
 
-`optionContributions` 用在模块根对象上，用来给另一个模块的下拉选项补充选项。例如你的插件提供了企业微信发送能力，可以把它加到通知模块的「通知方式」里。每一项的 `path` 和 `options` 都必填：前者是配置文档中的完整路径，后者与静态选项格式相同。使用之前，应先与目标模块约定好取值和对应的功能。
+`optionContributions` 用在模块根对象上，用来给另一个模块的下拉选项补充选项。例如你的插件提供了企业微信发送能力，可以把它加到通知模块的「通知方式」里。每一项都要填写 `path` 和 `options`。`path` 从配置文档根开始，`options` 与静态选项的格式相同。使用前，应先与目标模块约定好取值和对应的功能。
 
 ```json
 {
@@ -423,6 +419,24 @@ String suffix = properties.getMessageSuffix();
 
 配置中心按带类型的 `value` 去重，保留目标已有的选项，并用合并后的列表进行校验。目标字段不存在时，会提示配置元数据问题。扩展选项不会安装对应的业务实现，上例中的插件还需要提供企业微信的发送实现。
 
+如果要扩展 Map 中每个条目的同名字段，用 `*` 代替路径中的 Map 键。下面是 OpenAI 兼容接口插件的元数据示例，给 `starbot.core.ai.models` 中每个模型的 `provider` 字段添加选项。
+
+```json
+{
+  "title": "OpenAI 兼容接口",
+  "basePath": ["starbot", "openai-provider"],
+  "groups": [],
+  "optionContributions": [
+    {
+      "path": ["starbot", "core", "ai", "models", "*", "provider"],
+      "options": [{"label": "OpenAI 兼容接口", "value": "OpenAI"}]
+    }
+  ]
+}
+```
+
+例如，模型名为 `local` 时，这个选项会出现在 `starbot.core.ai.models.local.provider` 的下拉列表中。
+
 ### 界面设置
 
 `ui` 用来调整字段的显示方式，每一项都可以省略。
@@ -430,7 +444,7 @@ String suffix = properties.getMessageSuffix();
 | `ui` 字段 | 说明 |
 | --- | --- |
 | `widget` | 用来指定输入控件的类型，具体取值见下表。不填时根据字段类型和候选选项自动选择。 |
-| `unit` | 用来在输入框旁显示单位，例如 `"秒"` 或 `"MiB"`。只改变展示，不换算配置值。 |
+| `unit` | 用来在输入框旁显示单位，例如 `"秒"` 或 `"MB"`。只改变展示，不换算配置值。 |
 | `itemTitlePath` | 用来给复杂列表的每一项取标题，填相对于元素的路径，例如 `["name"]`。标题会随输入实时更新，不填时显示「第 N 项」。 |
 | `emptyAsDefault` | 用来在用户清空输入时恢复默认值。默认 `false`；不能与 `emptyAsNull` 同时启用。 |
 | `confirmOnEnable` | `type: "boolean"` 的开关从关闭切到开启时显示的确认文案。填非空文本，最多 256 个字符。 |
@@ -607,7 +621,7 @@ String suffix = properties.getMessageSuffix();
 
 在 `keyMeta` 的普通规则中，`when` 的 `current` 是当前 Map 键名，`parent` 和 `document` 都是只含 `key` 的对象。正则最多 256 个字符，匹配文本最多 4096 个字符；应使用简单模式，避免以 `(?` 开头的扩展写法、反向引用，以及对整个分组重复量化的写法。
 
-这些规则只服务于配置中心的校验；`ConfigService.set` 和正常启动都不等同于提交表单。插件仍应在使用配置前检查业务上必须满足的条件。
+配置中心保存表单和 StarBot 启动时都会使用这些规则。启动时校验 Core 和依赖可用的插件，发现配置错误时，如果配置中心已启用，StarBot 会进入独立配置中心供用户修复。插件直接调用 `ConfigService.set()` 修改配置时，仍应检查业务上必须满足的条件。
 
 ## 8. 配置动作
 
@@ -627,7 +641,7 @@ String suffix = properties.getMessageSuffix();
 | `confirmation` | 否 | 用来在点击后弹出确认提示。填非空文本；省略时无需二次确认。 |
 | `visibleWhen` | 否 | 用来控制按钮什么时候显示。条件明确为 `true` 时显示，并在后端执行前复核。 |
 
-使用 `handler` 时，StarBot 根据类名创建处理器，正常运行和独立配置模式下都可以执行。
+使用 `handler` 时，StarBot 根据类名创建处理器。插件配置页可用，且处理器和所需依赖能够加载时，正常运行和独立配置模式下都可以执行。比如 Core 的「发送测试邮件」可以在独立配置模式下执行。因依赖缺失而停用的插件配置页无法执行动作。
 
 使用 `handlerBean` 时，StarBot 按名称从 Spring 容器获取处理器。插件处理器可用 `@StarBotComponent` 注册，并通过构造器注入所需的 Bean。独立配置模式下，满足显示条件的按钮仍会显示，但不可点击，页面会以红色提示「此操作仅在 StarBot 正常运行时可用」。
 
@@ -754,6 +768,6 @@ public class StarBotExampleMessageSuffixAction implements ConfigActionHandler {
 
 ## 9. 编写检查
 
-- 文件使用 UTF-8 编码的 JSON，元数据上限为 8 MiB。字段和条件的嵌套校验上限均为 32 层；路径最多 32 段，每段必须是非空字符串。空路径 `[]` 可以表示没有前缀或引用当前作用域；动作参数的 `path` 必须非空。
+- 文件使用 UTF-8 编码的 JSON，元数据上限为 8 MB。字段和条件的嵌套校验上限均为 32 层；路径最多 32 段，每段必须是非空字符串。空路径 `[]` 可以表示没有前缀或引用当前作用域；动作参数的 `path` 必须非空。
 - 模块标题、分组 ID 和标题、字段键、`springKey`、动作 ID、按钮文字、处理器类名或 Bean 名称、确认文字，以及动作参数名和前缀等标识文本，都不能为空白，最长 256 个字符。
 - 打包后确认 JAR 中包含 `plugin.json` 和 `config/config.json`。在配置中心验证初始值、隐藏和必填条件、动作参数、修改与恢复后的 JSON，以及需要重启的标记。

@@ -34,13 +34,23 @@ public class StarBotExampleProperties {
     private String messageSuffix = "喵";
 
     /**
-     * 是否注册你好命令
+     * 是否注册你好推送平台命令
      */
     private boolean helloEnabled = true;
 
     /**
-     * 你好命令回复前缀
+     * 你好推送平台命令回复前缀
      */
     private String greeting = "你好，";
+
+    /**
+     * 是否注册终端你好命令
+     */
+    private boolean consoleHelloEnabled = true;
+
+    /**
+     * 终端你好命令回复内容
+     */
+    private String consoleGreeting = "你好";
 
 }

@@ -7,7 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 
 /**
- * 示例 5：监听实时生效的配置变更
+ * 示例 6：监听实时生效的配置变更
  * 示例 StarBot 配置变更事件监听器
  * 该监听器会在消息后缀变更时打印变更前后的值和当前生效值
  */

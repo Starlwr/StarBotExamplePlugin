@@ -24,7 +24,7 @@
 
 1. 克隆本示例项目作为模板创建新项目
 2. 修改 `pom.xml` 中的项目信息，包括 `groupId`、`artifactId`、`version`、`name`、`description`、`url` 和 `developers`。这些信息会写入插件元数据，在 StarBot 加载插件时输出到控制台和日志
-3. 开发插件功能。开发时可以使用大多数 Spring 注解，参考[示例功能](#示例功能)中的启动监听、弹幕监听、消息修改、命令注册和配置变更监听，按需保留或移除示例类
+3. 开发插件功能。开发时可以使用大多数 Spring 注解，参考[示例功能](#示例功能)中的启动监听、弹幕监听、消息修改、推送平台命令、终端命令和配置变更监听，按需保留或移除示例类
 4. 使用 Maven 构建项目：`mvn clean package`
 5. 把 `target` 目录中生成的 JAR 放入 StarBot 启动工作目录下的 `plugins` 文件夹，启动或重启 StarBot，并检查插件加载日志，详见[部署插件](#部署插件)
 
@@ -45,8 +45,9 @@ StarBotExamplePlugin/
 │   │   │       ├── StarBotExampleStartEventListener.java   # 示例 1: 启动事件监听器
 │   │   │       ├── StarBotExampleDanmuEventListener.java   # 示例 2: 弹幕事件监听器
 │   │   │       ├── StarBotExampleMeowAdder.java            # 示例 3: 推送消息拦截与修改
-│   │   │       ├── HelloCommand.java                       # 示例 4: 命令注册
-│   │   │       ├── StarBotExampleConfigChangeListener.java # 示例 5: 配置变更事件监听器
+│   │   │       ├── HelloCommand.java                       # 示例 4: 推送平台命令注册
+│   │   │       ├── HelloConsoleCommand.java                # 示例 5: 终端命令注册
+│   │   │       ├── StarBotExampleConfigChangeListener.java # 示例 6: 配置变更事件监听器
 │   │   │       └── StarBotExampleProperties.java           # 配置类与默认值
 │   │   └── resources/
 │   │       └── config/
@@ -60,15 +61,16 @@ StarBotExamplePlugin/
 
 ## 示例功能
 
-本项目包含五个示例，用模板开发自己的插件时，可以按需保留或移除。
+本项目包含六个示例，用模板开发自己的插件时，可以按需保留或移除。
 
-| 示例类 | 功能 | 验证方式与运行条件 |
-| --- | --- | --- |
-| [StarBotExampleStartEventListener.java](src/main/java/com/example/StarBotExampleStartEventListener.java) | 监听 `ApplicationReadyEvent`，在主程序启动完毕后执行一次 | 开启「输出启动日志」并重启，启动完成时会输出「主程序已启动完毕，示例插件已就绪」 |
-| [StarBotExampleDanmuEventListener.java](src/main/java/com/example/StarBotExampleDanmuEventListener.java) | 监听 `DanmuEvent`，输出弹幕的发送者和内容 | 安装对应的直播平台插件并配置直播间监听，开启「输出弹幕日志」后查看「示例插件接收到弹幕事件」日志 |
-| [StarBotExampleMeowAdder.java](src/main/java/com/example/StarBotExampleMeowAdder.java) | 使用 Spring AOP 拦截 `StarBotMessageSender.send(..)`，为每行以中文结尾的内容追加配置中的后缀 | 接入推送平台并开启「全局拦截推送消息」，使用默认后缀时，「测试消息」会变成「测试消息喵」 |
-| [HelloCommand.java](src/main/java/com/example/HelloCommand.java) | 实现 `StarBotCommand`，注册「你好」命令和 `hello` 别名，默认回复「你好，[昵称]」 | 接入支持 StarBot 命令框架的推送平台并启用示例命令，按主程序的命令触发规则发送「你好」或 `hello` |
-| [StarBotExampleConfigChangeListener.java](src/main/java/com/example/StarBotExampleConfigChangeListener.java) | 监听 `StarBotConfigChangedEvent`，输出「消息后缀」变更前后的值及当前生效值 | 在配置页面的「示例插件」选项卡中开启「全局拦截推送消息」，修改「消息后缀」并保存，查看控制台日志 |
+| 示例类 | 功能 | 验证方式与运行条件                                                                   |
+| --- | --- |-----------------------------------------------------------------------------|
+| [StarBotExampleStartEventListener.java](src/main/java/com/example/StarBotExampleStartEventListener.java) | 监听 `ApplicationReadyEvent`，在主程序启动完毕后执行一次 | 开启「输出启动日志」并重启，启动完成时会输出「主程序已启动完毕，示例插件已就绪」                                    |
+| [StarBotExampleDanmuEventListener.java](src/main/java/com/example/StarBotExampleDanmuEventListener.java) | 监听 `DanmuEvent`，输出弹幕的发送者和内容 | 安装对应的直播平台插件并配置直播间监听，开启「输出弹幕日志」后查看「示例插件接收到弹幕事件」日志                            |
+| [StarBotExampleMeowAdder.java](src/main/java/com/example/StarBotExampleMeowAdder.java) | 使用 Spring AOP 拦截 `StarBotMessageSender.send(..)`，为每行以中文结尾的内容追加配置中的后缀 | 接入推送平台并开启「全局拦截推送消息」，使用默认后缀时，「测试消息」会变成「测试消息喵」                                |
+| [HelloCommand.java](src/main/java/com/example/HelloCommand.java) | 实现 `StarBotCommand`，注册「你好」命令和 `hello` 别名，默认回复「你好，[昵称]」 | 接入支持 StarBot 命令框架的推送平台并启用示例推送平台命令，按主程序的命令触发规则发送「你好」或 `hello`                |
+| [HelloConsoleCommand.java](src/main/java/com/example/HelloConsoleCommand.java) | 实现 `StarBotConsoleCommand`，注册终端的 `hello` 命令和 `hi` 别名，默认回复「你好」 | 启用示例终端命令，在 StarBot 终端的 `starbot>` 提示符后输入 `help` 查看用法，输入 `hello` 或 `hi` 验证回复 |
+| [StarBotExampleConfigChangeListener.java](src/main/java/com/example/StarBotExampleConfigChangeListener.java) | 监听 `StarBotConfigChangedEvent`，输出「消息后缀」变更前后的值及当前生效值 | 在配置页面的「示例插件」选项卡中开启「全局拦截推送消息」，修改「消息后缀」并保存，查看控制台日志                            |
 
 > **注意**：`StarBotExampleMeowAdder` 会影响所有经过 `StarBotMessageSender.send(..)` 发送的消息，包括符合条件的命令回复。可以在配置页面关闭「全局拦截推送消息」。若只需要参考示例, 请在构建前移除这些类。
 
@@ -76,16 +78,18 @@ StarBotExamplePlugin/
 
 配置页面中的「示例插件」选项卡对应 `starbot.example` 前缀。默认值在 [StarBotExampleProperties.java](src/main/java/com/example/StarBotExampleProperties.java) 中维护，页面描述由 `src/main/resources/config/config.json` 提供。
 
-| 配置键 | 默认值 | 作用 | 生效方式 |
-| --- | --- | --- | --- |
-| startup-log | true | 输出主程序启动完成的日志 | 重启 |
-| danmu-log | true | 输出接收到的弹幕内容 | 实时 |
-| intercept-messages | true | 统一修改推送消息，为符合条件的行追加后缀 | 实时 |
-| message-suffix | 喵 | 追加到以中文结尾的行后，留空则不追加 | 实时 |
-| hello-enabled | true | 注册「你好」命令及 hello 别名 | 重启 |
-| greeting | 你好， | 问候回复中昵称前的文字 | 实时 |
+| 配置键 | 默认值 | 作用                         | 生效方式 |
+| --- | --- |----------------------------| --- |
+| startup-log | true | 输出主程序启动完成的日志               | 重启 |
+| danmu-log | true | 输出接收到的弹幕内容                 | 实时 |
+| intercept-messages | true | 统一修改推送消息，为符合条件的行追加后缀       | 实时 |
+| message-suffix | 喵 | 追加到以中文结尾的行后，留空则不追加         | 实时 |
+| hello-enabled | true | 注册推送平台的「你好」命令及 `hello` 别名  | 重启 |
+| greeting | 你好， | 推送平台命令回复中昵称前的文字            | 实时 |
+| console-hello-enabled | true | 注册终端中的 `hello` 命令及 `hi` 别名 | 重启 |
+| console-greeting | 你好 | 终端命令回复的完整内容                | 实时 |
 
-事件监听器、消息切面和命令都通过注入配置类来读取当前值。`hello-enabled` 通过元数据中的 `springKey` 注入 Spring Environment，再配合 `@ConditionalOnProperty` 控制命令 Bean 是否注册，演示了需要重启的配置用法。
+事件监听器、消息切面和命令都通过注入配置类来读取当前值。`hello-enabled` 和 `console-hello-enabled` 分别通过元数据中的 `springKey` 注入 Spring Environment，再配合 `@ConditionalOnProperty` 控制各自的命令 Bean 是否注册，演示了需要重启的配置用法。
 
 实时生效的配置修改保存后，getter 会立即读到新值。如果插件需要在这时刷新缓存或重新连接，可以监听 `StarBotConfigChangedEvent`，写法见[监听配置变更事件](#监听配置变更事件)。
 
@@ -95,7 +99,7 @@ StarBotExamplePlugin/
 
 每个 StarBot 插件都需要在 `pom.xml` 中定义元数据，这些内容会在插件加载时输出到控制台和日志：
 
-> 已注册插件 StarBotExamplePlugin v1.0.0.0 --Author：Example Plugin For StarBot
+> 已加载插件 StarBotExamplePlugin v1.0.0.0 --Author：Example Plugin For StarBot
 
 ```xml
 <!-- 组名，通常使用反向域名，必填，与 artifactId 共同构成插件唯一标识 -->
@@ -142,18 +146,9 @@ StarBotExamplePlugin/
 
 字段、条件、校验规则和配置动作的完整写法见 [配置元数据编写指南](CONFIG-METADATA-GUIDE.md)。
 
-### 监听配置变更事件
+### 开发推送平台命令
 
-配置保存后，或者 `data/config.json` 被外部修改后，StarBot 会重新读取配置。如果有实时生效的配置发生变化，StarBot 会发布 `StarBotConfigChangedEvent`。插件可以用 Spring 的 `@EventListener` 监听这个事件，在配置变化时刷新缓存或重新连接。完整示例见 [StarBotExampleConfigChangeListener.java](src/main/java/com/example/StarBotExampleConfigChangeListener.java)。
-
-- 事件里的配置键是完整的点号路径，例如 `starbot.example.message-suffix`。`isChanged(...)` 也可以传父路径，例如 `starbot.example`，父项或任意子项变化都会返回 `true`。
-- `getOldValue(...)` 和 `getNewValue(...)` 读取变化前后的值；还有带 `Class` 参数的重载，可以直接得到 `String`、`Integer` 等类型。需要查看全部变化时，可以遍历 `event.getKeys()`。
-- 只有实时生效的配置会出现在事件里。声明了 `restartRequired: true`、`springKey` 或属于高级字段的配置，需要重启后才生效，重启前不会触发事件；没有实际变化时也不会发布事件。
-- 事件在配置已经生效后发布，监听器里通过注入的配置类读到的就是新值。监听器在发布事件的线程中执行，应保持简短，耗时操作交给线程池。
-
-### 开发命令
-
-命令类需要实现 `StarBotCommand` 接口，并添加 `@StarBotComponent` 注解注册至 Spring 容器，StarBot 会自动发现并注册命令。可参考 [HelloCommand.java](src/main/java/com/example/HelloCommand.java)：
+推送平台命令类需要实现 `StarBotCommand` 接口，并添加 `@StarBotComponent` 注解注册至 Spring 容器，StarBot 会自动发现并注册命令。可参考 [HelloCommand.java](src/main/java/com/example/HelloCommand.java)：
 
 接口中的所有方法如下，其中 `getName()`、`getDescription()` 和 `execute(...)` 必须实现，其余方法已有默认实现，可以按需重写：
 
@@ -179,6 +174,37 @@ StarBotExamplePlugin/
 
 命令触发还受 StarBot 主程序的 `starbot.core.command` 配置控制：`prefix` 默认为空字符串，表示无需前缀；`mention` 默认为 `false`，表示群聊中无需提及机器人。如果配置了前缀或要求提及机器人，测试「你好」命令时也需要满足这些条件。
 
+### 开发终端命令
+
+终端命令类需要实现 `StarBotConsoleCommand` 接口，并添加 `@StarBotComponent` 注解注册至 Spring 容器，StarBot 会自动发现并注册终端命令。可参考 [HelloConsoleCommand.java](src/main/java/com/example/HelloConsoleCommand.java)：
+
+接口中的所有方法如下，其中 `getName()`、`getDescription()` 和 `execute(...)` 必须实现，其余方法已有默认实现，可以按需重写：
+
+| 方法 | 作用 | 默认行为 | HelloConsoleCommand 中的行为 |
+| --- | --- | --- | --- |
+| `getId()` | 命令唯一标识，用于注册时去重，自定义时应避免与其他终端命令重复 | 返回实现类的全路径类名 | 重写为 `starbot.example.console.hello` |
+| `getName()` | 命令名称，作为终端中输入的命令名 | 无默认实现，必须实现 | 返回 `hello` |
+| `getAliases()` | 命令别名列表，也可以在终端中用来触发命令 | 返回空列表，无别名 | 返回 `List.of("hi")` |
+| `getDescription()` | 命令简介，在帮助信息中展示 | 无默认实现，必须实现 | 返回「在终端向你问好」 |
+| `getUsage()` | 命令用法说明，可以描述参数格式，在帮助信息中展示 | 返回 `getName()` | 沿用默认实现，返回 `hello` |
+| `getArgumentCount()` | 设置命令需要的参数个数，非负数表示必须恰好具有该数量的参数 | 返回 `-1`，不限制参数个数，由命令自行处理 | 返回 `0`，不接受参数 |
+| `execute(ConsoleCommandContext context)` | 命令触发后的执行逻辑，可以使用 `context.getArguments()` 读取参数，并使用 `context.reply(...)` 向终端回复 | 无默认实现，必须实现 | 直接回复 `console-greeting` 配置的内容，默认回复「你好」 |
+
+终端命令和推送平台命令独立注册，可以使用相同的名称。终端根据命令名称和别名匹配，不区分大小写。带空格的内容可以用引号包成一个参数。
+
+同一个名称或别名匹配多个终端命令时，StarBot 按参数个数筛选唯一命令并执行。如果有多个，会列出这些匹配的命令，可以手动输入编号选择执行。
+
+启用示例终端命令并正常启动后，在交互终端输入 `help` 查看命令的用法和简介，输入 `hello` 或 `hi` 查看回复。输入 `hello 1` 时，StarBot 会提示用法。
+
+### 监听配置变更事件
+
+配置保存后，或者 `data/config.json` 被外部修改后，StarBot 会重新读取配置。如果有实时生效的配置发生变化，StarBot 会发布 `StarBotConfigChangedEvent`。插件可以用 Spring 的 `@EventListener` 监听这个事件，在配置变化时刷新缓存或重新连接。完整示例见 [StarBotExampleConfigChangeListener.java](src/main/java/com/example/StarBotExampleConfigChangeListener.java)。
+
+- 事件里的配置键是完整的点号路径，例如 `starbot.example.message-suffix`。`isChanged(...)` 也可以传父路径，例如 `starbot.example`，父项或任意子项变化都会返回 `true`。
+- `getOldValue(...)` 和 `getNewValue(...)` 读取变化前后的值；还有带 `Class` 参数的重载，可以直接得到 `String`、`Integer` 等类型。需要查看全部变化时，可以遍历 `event.getKeys()`。
+- 只有实时生效的配置会出现在事件里。声明了 `restartRequired: true`、`springKey` 或属于高级字段的配置，需要重启后才生效，重启前不会触发事件；没有实际变化时也不会发布事件。
+- 事件在配置已经生效后发布，监听器里通过注入的配置类读到的就是新值。监听器在发布事件的线程中执行，应保持简短，耗时操作交给线程池。
+
 ### 注意事项
 
 - 开发插件时可以使用绝大多数的 Spring 注解，例如用 `@Controller` 创建 API 接口，用 `@EventListener` 监听事件
@@ -197,7 +223,9 @@ StarBot 插件使用 Maven 管理依赖。构建时由 Maven 解析依赖，打�
 | `provided` | 否 | 编译时需要，运行时由环境提供或无需保留的依赖，例如 Lombok |
 | `test` | 否 | 仅用于测试的依赖 |
 
-普通运行时依赖如果已经存在于 StarBot 的 `lib` 或 `plugins-lib` 目录，会直接复用；缺失时可以自动下载至 `plugins-lib`。自动下载由主程序的 `starbot.core.plugin.auto-download-dependency` 控制，默认开启，也可以使用 `--skip-download-dependency` 启动参数临时跳过。
+StarBot 按 `groupId:artifactId` 识别普通运行时依赖，优先使用 Core 锁定的版本，其次使用 `lib/` 和 `plugins-lib/` 中已有的最高可用版本。两个目录都有同一版本时，优先使用 `lib/`。例如 Core 未锁定该依赖，磁盘上已有可用的 `1.2`，即使插件声明了 `1.4`，也会继续使用 `1.2` 并记录版本不一致的警告。磁盘上没有可用文件时，才按插件声明的最高版本下载。
+
+手动补充普通依赖时，请按 Maven 目录布局放入 `plugins-lib/`。例如 `org.example:client:1.2` 对应 `plugins-lib/org/example/client/1.2/client-1.2.jar`。
 
 ### 核心依赖
 
@@ -276,11 +304,11 @@ StarBot 启动时会扫描启动工作目录下的 `plugins` 文件夹。启动�
 2. 在 StarBot 的启动工作目录下找到或创建 `plugins` 文件夹
 3. 把构建好的插件 JAR 复制到该目录；更新已有插件时请移走旧版 JAR，避免同时保留同一插件的多个版本
 4. 启动 StarBot，等待依赖处理和插件加载完成
-5. 检查「已注册插件 StarBotExamplePlugin v1.0.0.0」和「已加载插件 StarBotExamplePlugin v1.0.0.0」日志，修改过插件名称或版本时以实际信息为准；命令示例还会输出「已注册 你好 命令：starbot.example.hello」日志，之后可以按[示例功能](#示例功能)中的方式验证
+5. 检查「已加载插件 StarBotExamplePlugin v1.0.0.0 --Author：Example Plugin For StarBot」日志，修改过插件名称或版本时以实际信息为准；也可以在交互终端输入 `plugins` 查看已加载的插件，之后可以按[示例功能](#示例功能)中的方式验证
 
-如果当前插件依赖其他插件，请把所需前置插件的 JAR 一并放入 `plugins` 目录。前置插件缺失时，StarBot 会记录「未安装插件 ... 的前置依赖插件 ..., 无法加载该插件」日志，并跳过加载依赖它的插件。
+如果当前插件依赖其他插件，请把所需前置插件的 JAR 一并放入 `plugins` 目录。前置插件缺失时，StarBot 会记录「已跳过加载插件 ...：前置插件 ... 不可用」日志，并跳过加载依赖它的插件。
 
-首次启动时，如果缺少普通运行时依赖并且已经开启自动下载，StarBot 会先把依赖下载到启动工作目录下的 `plugins-lib` 文件夹，然后尝试自动重启。请确保运行环境可以访问配置的 Maven 仓库，并且可以执行 `java` 命令；自动重启失败时，可以在依赖下载完成后手动启动 StarBot。
+启动时，如果缺少 StarBot 核心依赖或插件依赖，StarBot 会先分别把依赖下载到启动工作目录下的 `lib` 和 `plugins-lib` 文件夹，然后继续启动。请确保运行环境可以访问配置的 Maven 仓库。
 
 如果插件没有成功加载，可以优先检查以下内容：
 
