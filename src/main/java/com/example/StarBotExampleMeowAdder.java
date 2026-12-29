@@ -1,6 +1,8 @@
 package com.example;
 
 import com.starlwr.bot.core.message.Message;
+import com.starlwr.bot.core.message.element.MessageElement;
+import com.starlwr.bot.core.message.element.Text;
 import com.starlwr.bot.core.plugin.StarBotComponent;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -27,11 +29,6 @@ public class StarBotExampleMeowAdder {
     private final StarBotExampleProperties properties;
 
     /**
-     * 匹配以中文字符结尾的正则表达式
-     */
-    private static final String CHINESE_END_PATTERN = ".*[\\u4e00-\\u9fa5]$";
-
-    /**
      * 拦截 StarBot 全局消息发送方法
      */
     @Pointcut("execution(* com.starlwr.bot.core.message.StarBotMessageSender.send(..))")
@@ -47,31 +44,43 @@ public class StarBotExampleMeowAdder {
         }
 
         if (args.length > 0 && args[0] instanceof Message message) {
-            // 获取原消息内容
-            String originalContent = message.getContent();
+            // 创建一个新列表，存储修改后的消息元素，并记录当前行的末尾字符是否为中文
+            List<MessageElement> elements = new ArrayList<>();
+            boolean endsWithChinese = false;
 
-            // 拆分每一行
-            String[] lines = originalContent.split("\n");
-
-            // 创建一个新列表，存储修改后的每行消息内容
-            List<String> newLines = new ArrayList<>();
-
-            // 循环处理每一行
-            for (String line: lines) {
-                if (line.matches(CHINESE_END_PATTERN)) {
-                    // 如果当前行以中文结尾，添加一个后缀
-                    newLines.add(line + suffix);
-                } else {
-                    // 否则不添加后缀
-                    newLines.add(line);
+            // 循环处理原消息中的每个元素
+            for (MessageElement element : message.getElements()) {
+                if (!(element instanceof Text text)) {
+                    // 保留图片、表情等非文本元素，并重置末尾字符的判断状态
+                    elements.add(element);
+                    endsWithChinese = false;
+                    continue;
                 }
+
+                // 逐个字符处理文本，通过换行符判断当前行是否结束
+                String value = text.getText();
+                StringBuilder updated = new StringBuilder(value.length());
+                for (int i = 0; i < value.length(); i++) {
+                    char character = value.charAt(i);
+                    if (character == '\n' && endsWithChinese) {
+                        // 如果当前行以中文结尾，在换行符之前添加后缀
+                        updated.append(suffix);
+                    }
+                    updated.append(character);
+                    endsWithChinese = character >= '\u4e00' && character <= '\u9fa5';
+                }
+
+                // 将修改后的内容作为文本元素加入列表
+                elements.add(new Text(updated.toString()));
             }
 
-            // 重新拼接处理后的消息内容
-            String newContent = String.join("\n", newLines);
+            // 如果最后一行以中文结尾，追加后缀
+            if (endsWithChinese) {
+                elements.add(new Text(suffix));
+            }
 
-            // 修改原参数
-            message.setContent(newContent);
+            // 修改原消息的元素列表
+            message.setElements(elements);
         }
 
         // 继续调用发送方法

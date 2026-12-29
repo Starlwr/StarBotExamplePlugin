@@ -2,6 +2,7 @@ package com.example;
 
 import com.starlwr.bot.core.command.CommandContext;
 import com.starlwr.bot.core.command.StarBotCommand;
+import com.starlwr.bot.core.message.element.Text;
 import com.starlwr.bot.core.plugin.StarBotComponent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -69,6 +70,6 @@ public class HelloCommand implements StarBotCommand { // 实现 StarBotCommand �
      */
     @Override
     public void execute(CommandContext context) {
-        context.reply(properties.getGreeting() + context.getNickname());
+        context.reply(List.of(new Text(properties.getGreeting() + context.getNickname())));
     }
 }
